@@ -12,7 +12,7 @@ let S;try{S={...blank,...JSON.parse(localStorage.getItem(KEY))}}catch{S={...blan
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d=new Date())=>d.toLocaleDateString('en-CA');
 const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);if(d.getDay()==6)d.setDate(d.getDate()+1);return day(d)};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert('Could not save on this device. Export a backup.')}};
+const save=quiet=>{if(!quiet&&typeof onSave=='function')onSave();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert('Could not save on this device. Export a backup.')}};
 const biz=()=>S.biz[S.active];
 const npr=n=>'NPR '+n.toLocaleString('en-IN');
 function addTasks(){const b=biz(),have=b.tasks.filter(t=>t.p==b.phase).length;
@@ -34,7 +34,7 @@ Money(){const b=biz();if(!b)return '<p>Start a business first.</p>';
 return `<form data-add="money" class="row"><select name="type"><option>Income</option><option>Expense</option></select><input name="amt" type="number" min="0" step="any" required placeholder="Amount in NPR"><input name="note" placeholder="What for" class="grow"><button class="main">Add entry</button></form>`+b.money.map((m,i)=>`<div class="item row"><span class="grow"><b>${m.type} ${npr(+m.amt)}</b><br><small>${m.date}. ${esc(m.note)}</small></span><button data-del="money.${i}">Delete</button></div>`).join('')},
 Dashboard(){const b=biz();let h='';if(b){const d=b.tasks.filter(t=>t.s=='COMPLETED').length,sum=k=>b.money.filter(m=>m.type==k).reduce((a,m)=>a+ +m.amt,0),c=(...s)=>b.people.filter(p=>s.includes(p.stage)).length;
 h='<div class="item"><dl>'+[['Tasks completed',d],['Tasks pending',b.tasks.length-d],['Customers contacted',c('Contacted','Replied','Interested','Paying','Not interested')],['Interested',c('Interested')],['Paying',c('Paying')],['Revenue',npr(sum('Income'))],['Expenses',npr(sum('Expense'))],['Profit',npr(sum('Income')-sum('Expense'))]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl></div>'}
-return h+'<h2>Backup</h2><p>Your data stays on this device. To move it, export here and import on the other one.</p><div class="row"><button data-export>Export backup</button><label>Import backup <input type="file" id="imp" accept=".json"></label></div>'}};
+return h+account()+'<h2>Backup</h2><p>Keep a copy of your data as a file.</p><div class="row"><button data-export>Export backup</button><label>Import backup <input type="file" id="imp" accept=".json"></label></div>'}};
 const list=()=>IDEAS.filter(x=>(!S.free||x.free==S.free)&&(x.n+x.buyer).toLowerCase().includes(S.q.toLowerCase())).map(x=>`<details class="item"><summary><b>#${x.r} ${esc(x.n)}</b> <small>${x.s}/100</small></summary><p>${esc(x.offer)}</p><small>Buyer: ${esc(x.buyer)}<br>${esc(x.free)}, difficulty ${esc(x.diff)}<br>Price estimate: ${esc(x.price)}<br>Time to income estimate: ${esc(x.time)}<br>Tools: ${esc(x.stack)}<br>Check by hand: ${esc(x.check)}<br>First client: ${esc(x.first)}</small><p><button class="main" data-start="${x.r}">${S.biz[x.r]?'Open':'Start'} this business</button></p></details>`).join('');
 function draw(){$('nav').innerHTML=Object.keys(VIEWS).map(t=>`<button data-tab="${t}" ${t==S.tab?'aria-current="page"':''}>${t}</button>`).join('');$('main').innerHTML=VIEWS[S.tab]()}
 const up=()=>{save();draw()};
@@ -49,5 +49,5 @@ if(d.done){b.tasks[d.done].s=el.checked?'COMPLETED':STATUS[0];up()}else if(d.s){
 else if(d.note){b.tasks[d.note].note=el.value;save()}else if(el.id=='free'){S.free=el.value;up()}
 else if(el.id=='imp'){try{const n=JSON.parse(await el.files[0].text());if(!n.biz)throw 0;if(confirm('Replace data on this device with the backup?')){S={...blank,...n};up()}}catch{alert('That file is not a planner backup.')}}});
 document.addEventListener('input',e=>{if(e.target.id=='q'){S.q=e.target.value;$('#list').innerHTML=list()}});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;biz()[f.dataset.add].unshift({...Object.fromEntries(new FormData(f)),date:day()});up()});
-draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+document.addEventListener('submit',e=>{if(!e.target.dataset.add)return;e.preventDefault();const f=e.target;biz()[f.dataset.add].unshift({...Object.fromEntries(new FormData(f)),date:day()});up()});
+setTimeout(()=>{draw();sync()});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
