@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Business planner</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#173f5f">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#14222e;--mute:#526474;--line:#cbd6df;--head:#173f5f;--act:#1f6f8b;--mark:#f2b134;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a24;--card:#172836;--ink:#e6eef4;--mute:#9fb3c2;--line:#2c4254;--head:#12314b;--act:#6fc0d8;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Mukta,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--head);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}h1{margin:0;font-size:1.3rem}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{background:none;border:0;border-bottom:4px solid transparent;color:#fff;border-radius:0}nav [aria-current]{border-color:var(--mark)}
+main{max-width:760px;margin:auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}h2{font-size:1.15rem;margin:24px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;max-width:100%}
+button{cursor:pointer;font-weight:600}.main{background:var(--act);color:var(--bg);border:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1;min-width:140px}small{color:var(--mute)}textarea{width:100%}
+.trail{display:grid;grid-template-columns:repeat(8,1fr);margin:8px 0}.trail button{border:0;background:none;padding:0;font-size:.8rem}
+.trail i{display:block;height:6px;background:var(--line)}.trail .on i{background:var(--mark)}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:0}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+</style></head><body><header><h1>Business planner</h1><nav></nav></header><main></main>
+<script src="ideas.js"></script><script src="app.js"></script></body></html>
