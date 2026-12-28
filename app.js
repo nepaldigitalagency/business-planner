@@ -35,8 +35,8 @@ Home(){const b=biz();if(!b)return `<h1>Start one business</h1><p class="mute">Th
 const inPhase=b.tasks.filter(t=>t.p==b.phase),d=inPhase.filter(t=>t.s=='COMPLETED').length,open=[],later=[],done=[];
 b.tasks.forEach((t,i)=>(t.s=='COMPLETED'?done:t.due>day()?later:open).push(i));
 const n=open.find(i=>b.tasks[i].s!='BLOCKED'),ids=Object.keys(S.biz);
-return `${ids.length>1?`<select id="switch" aria-label="Business">${ids.map(r=>`<option value="${r}" ${+r==S.active?'selected':''}>${esc(IDEAS[r-1].n)}</option>`).join('')}</select>`:`<small>${esc(IDEAS[S.active-1].n)}</small>`}<h1>Today</h1>${meter(d,inPhase.length)}<small>${d} of ${inPhase.length} ${PHASES[b.phase][0].toLowerCase()} tasks done</small>
-${n==null?`<div class="next"><small>Nothing due today</small><b>Ready for more?</b><button class="primary" data-more>Add next tasks</button></div>`:`<div class="next"><small>Do this next</small><b>${esc(b.tasks[n].t)}</b><button class="primary" data-finish="${n}">Mark as done</button><div class="two">${S.timer?`<button class="link" data-stop>Stop timer <span id="clock">${left()}</span></button>`:'<button class="link" data-focus>Start 25 min timer</button>'}<button class="link" data-move="${n}">Tomorrow</button></div></div>`}
+return `${ids.length>1?`<select id="switch" aria-label="Business">${ids.map(r=>`<option value="${r}" ${+r==S.active?'selected':''}>${esc(IDEAS[r-1].n)}</option>`).join('')}</select>`:`<small>${esc(IDEAS[S.active-1].n)}</small>`}<h1>Today</h1>${score()}${meter(d,inPhase.length)}<small>${d} of ${inPhase.length} ${PHASES[b.phase][0].toLowerCase()} tasks done</small>
+${n==null?`<div class="next"><small>Nothing due today</small><b>Ready for more?</b><button class="primary" data-more>Add next tasks</button></div>`:`<div class="next"><small>Do this next</small><b>${esc(b.tasks[n].t)}</b><button class="primary" data-finish="${n}">Mark as done</button><div class="two">${S.timer?`<button class="link" data-stop>Stop timer <span id="clock">${left()}</span></button><button class="link" data-focus>Sounds</button>`:'<button class="link" data-focus>Focus mode</button>'}<button class="link" data-move="${n}">Tomorrow</button></div></div>`}
 ${open.filter(i=>i!==n).length?'<h2>After that</h2>'+list_(open.filter(i=>i!==n).map(i=>task(b.tasks[i],i))):''}${n!=null?fold('n','Task details and notes',list_([task(b.tasks[n],n)])):''}
 <form data-own class="add"><input name="t" required placeholder="Add your own task" aria-label="New task"><button>Add</button></form><button class="link" data-more>Add next phase tasks</button>
 ${later.length?fold('later',`Coming up (${later.length})`,list_(later.map(i=>task(b.tasks[i],i)))):''}${done.length?fold('done',`Done (${done.length})`,list_(done.map(i=>task(b.tasks[i],i)))):''}`},
@@ -62,7 +62,7 @@ function draw(){if(!VIEWS[S.tab])S.tab='Home';$('nav').innerHTML=Object.keys(ICO
 const up=()=>{save();draw()};
 let hide;const say2=(m,u)=>{toast=m;undo=u||null;clearTimeout(hide);hide=setTimeout(()=>{toast='';draw()},5000)};
 function finish(i){const t=biz().tasks[i],old={s:t.s,doneAt:t.doneAt};Object.assign(t,{s:'COMPLETED',doneAt:day()});say2('Task done',()=>Object.assign(t,old))}
-function endTimer(){const m=Math.min(25,Math.round((Date.now()-(S.timer.end-1500000))/60000)),b=S.biz[S.timer.biz];if(b&&m>0)(b.focus=b.focus||[]).push({date:day(),min:m});S.timer=null;say2(m+' minutes of focus saved');up()}
+function endTimer(){const len=S.timer.len||25,m=Math.min(len,Math.round((Date.now()-(S.timer.end-len*60000))/60000)),b=S.biz[S.timer.biz];if(b&&m>0)(b.focus=b.focus||[]).push({date:day(),min:m});S.timer=null;say2(m+' minutes saved. Take a short break.');if(m>=len){chime();party()}quiet();up();if(!F.hidden)paint()}
 setInterval(()=>{if(!S.timer)return;if(Date.now()>=S.timer.end)endTimer();else if($('#clock'))$('#clock').textContent=left()},1000);
 const copy=(text,ok)=>navigator.clipboard.writeText(text).then(()=>say2(ok),()=>say2('Could not copy on this device')).then(draw);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?opened.add(k):opened.delete(k)},true);
@@ -71,7 +71,7 @@ if(d.tab){const go=()=>{S.tab=d.tab;up();scrollTo(0,0)};document.startViewTransi
 else if(d.start){S.active=+d.start;if(!S.biz[d.start]){S.biz[d.start]={phase:0,tasks:[],people:[],money:[]};addTasks()}S.tab='Home';up();scrollTo(0,0)}
 else if(d.free!=null){S.free=d.free;up()}
 else if(d.finish){finish(d.finish);up()}else if('undo' in d){undo&&undo();toast='';up()}
-else if('focus' in d){S.timer={end:Date.now()+1500000,biz:S.active};up()}else if('stop' in d)endTimer();
+else if('focus' in d)openFocus();else if('stop' in d)endTimer();
 else if(d.phase){if(+d.phase!=b.phase&&confirm('Switch to phase: '+PHASES[d.phase][0]+'?')){b.phase=+d.phase;if(!b.tasks.some(t=>t.p==b.phase))addTasks();up()}}
 else if('more' in d){const n=b.tasks.length;addTasks();if(n==b.tasks.length)say2('All tasks for this phase are added. Switch phase in Progress.');up()}
 else if(d.move){Object.assign(b.tasks[d.move],{s:'MOVED TO TOMORROW',due:tomorrow()});say2('Moved to '+nice(tomorrow()));up()}
@@ -92,4 +92,4 @@ document.addEventListener('submit',e=>{const f=e.target,o=Object.fromEntries(new
 if(f.dataset.add){e.preventDefault();b()[f.dataset.add].unshift({...o,date:day()});opened.delete('addp');opened.delete('addm');say2('Saved');up()}
 else if('own' in f.dataset){e.preventDefault();b().tasks.push({p:b().phase,t:o.t,s:STATUS[0],due:day(),note:'',own:1});up()}
 else if('goal' in f.dataset){e.preventDefault();b().goal=+o.g;say2('Goal saved');up()}});
-setTimeout(()=>{draw();sync()});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+addEventListener('load',()=>{draw();sync()});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
