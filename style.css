@@ -32,5 +32,9 @@ nav button{display:grid;justify-items:center;background:none;color:var(--mute);f
 .bit{position:fixed;top:-12px;width:8px;height:14px;z-index:9;pointer-events:none;animation:drop 1.5s ease-in forwards}@keyframes drop{to{transform:translateY(100vh) rotate(540deg)}}
 .climb{margin:8px 0 14px}.climb svg{display:block;width:100%;overflow:visible}.land{fill:var(--soft)}.trailway,.walked{fill:none;stroke-width:3;stroke-linecap:round}.trailway{stroke:#b9c6dd;stroke-dasharray:2 7}
 .walked{stroke:var(--a);transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}.you{fill:#f08a24;stroke:#fff;stroke-width:3;transition:offset-distance 1s cubic-bezier(.2,.8,.2,1)}.flag{fill:#f08a24;stroke:#b4611a;stroke-width:1.5}figcaption{font-size:.875rem;color:var(--mute);margin-top:4px}
-.next{background:radial-gradient(220px at var(--x,85%) var(--y,0%),#d9e6ff,transparent),var(--soft)}
-.spark{position:fixed;width:2px;height:8px;margin:-4px -1px;background:var(--a);z-index:10;pointer-events:none;animation:spark .4s ease-out forwards}@keyframes spark{from{transform:rotate(var(--r)) translateY(-8px)}to{transform:rotate(var(--r)) translateY(-26px) scaleY(0)}}
+h1,h2{font-weight:600}
+button:not(.primary):not(.link){background:#fff;color:var(--ink);border-color:#d5dbe7}header button{border:0!important;color:var(--mute)!important}
+nav button{border:0!important;color:var(--mute)!important}nav button[aria-current]{color:var(--a)!important}
+.chips [aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+.link{color:var(--mute)}.two .link[data-focus]{color:var(--a)}.danger{color:var(--bad)}.phase{border-width:0 0 1px!important;border-color:var(--line)!important}
+#toast button{border:0}.score{font-size:.9rem}
