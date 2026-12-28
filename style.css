@@ -33,3 +33,10 @@ dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:16px;padding:1
 .in{color:var(--good)}.out{color:var(--bad)}
 @media(min-width:900px){nav{inset:0 auto 0 0;width:104px;grid-template-columns:1fr;align-content:start;padding-top:72px}header{padding-left:128px}main{padding-bottom:48px}}
 label{min-width:0}input{min-width:0}input[type=file]{width:100%}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--act);transform-origin:left;animation:grow .5s cubic-bezier(.2,.8,.2,1)}
+.meter.earn i{background:var(--good)}.meter.spend i{background:var(--bad)}
+@keyframes grow{from{transform:scaleX(0)}}
+button{transition:border-color .15s,transform .1s}button:active{transform:scale(.97)}
+details[open]>.body{animation:show .2s ease-out}@keyframes show{from{opacity:0;transform:translateY(-4px)}}
+@media(min-width:900px){main.wide{max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-content:start}main.wide>h1,main.wide>.full{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
