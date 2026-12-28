@@ -50,7 +50,7 @@ function draw(){$('nav').innerHTML=Object.keys(VIEWS).map(t=>`<button data-tab="
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?opened.add(k):opened.delete(k)},true);
 const up=()=>{save();draw()};
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset,b=biz();
-if(d.tab){S.tab=d.tab;up();scrollTo(0,0)}else if(d.start){S.active=+d.start;if(!S.biz[d.start]){S.biz[d.start]={phase:0,tasks:[],people:[],money:[]};addTasks()}S.tab='Today';up()}
+if(d.tab){const go=()=>{S.tab=d.tab;up();scrollTo(0,0)};document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(go):go()}else if(d.start){S.active=+d.start;if(!S.biz[d.start]){S.biz[d.start]={phase:0,tasks:[],people:[],money:[]};addTasks()}S.tab='Today';up()}
 else if(d.phase){if(confirm('Switch to phase: '+PHASES[d.phase][0]+'?')){b.phase=+d.phase;if(!b.tasks.some(t=>t.p==b.phase))addTasks();up()}}
 else if('more' in d){addTasks();up()}else if(d.move){Object.assign(b.tasks[d.move],{s:'MOVED TO TOMORROW',due:tomorrow()});up()}
 else if(d.del){const [k,i]=d.del.split('.');if(confirm('Delete this entry?')){b[k].splice(i,1);up()}}
